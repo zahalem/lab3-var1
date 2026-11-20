@@ -12,16 +12,16 @@ int main(void){
     }
     printf("%s", str);
 
-    int count = 0;
-    double *data = parse_row(str, &count);
-    if (data == NULL){
+    Queue q = {0};
+    if (!parse_row(str, &q)){
+        printf("Ошибка в введенной вами строке(Пример правильной: 1 2 3)");
         return 0;
+    };
+    QueueNode *curr = q.head;
+    while (curr != NULL){
+        printf("%.8g ", curr->num);
+        curr = curr->link;
     }
-    printf("Считанные числа: ");
-    for (int n = 0; n < count; n++){
-        printf("%f ", data[n]);
-    }
-    printf("%f", data[0]);
-    free(data);
+    queue_clear(&q);
     return 0;
 }
