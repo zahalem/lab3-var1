@@ -1,6 +1,7 @@
 typedef struct QueueNode {
     double num;
     struct QueueNode *link;
+    struct QueueNode *prev;   
 } QueueNode;
 
 typedef struct Queue{

@@ -9,6 +9,7 @@ int queue_push(Queue *q, double n){
     }
     qn->num = n;
     qn->link = NULL;
+    qn->prev = q->tail;
     if (q->tail == NULL){
         q->head = qn;
         
