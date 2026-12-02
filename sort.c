@@ -3,33 +3,35 @@
 #include "operations.h"
 #include "sort.h"
 void queue_selection_sort(Queue *q){
-    QueueNode *currstart = q->head;
-    if (currstart == NULL){
-        return;
-    }
+    Queue sorted = {0};
     while (1){
-        QueueNode *curr = currstart->link;
-        QueueNode *currswaplink = currstart;
-        if (curr == NULL){
-            return;
+        QueueNode* el = queue_take_front(q);
+        if (el == NULL){
+            break;
         }
-        double minnum = currstart->num;
-        while (curr != NULL){
-            if (curr->num < minnum){
-                minnum = curr->num;
-                currswaplink = curr;
+        Queue rest = {0};
+        QueueNode* el2 = queue_take_front(q);
+        while (el2 != NULL){
+            if (el2->num < el->num){
+                queue_append_node(&rest, el);
+                el = el2;
+            } else {
+                queue_append_node(&rest, el2);
             }
-            curr = curr->link;
+            el2 = queue_take_front(q);
         }
-        double tmp = 0;
-        tmp = currstart->num;
-        currstart->num = currswaplink->num;
-        currswaplink->num = tmp;
-
-
-        currstart = currstart->link;
+        queue_append_node(&sorted, el);
+        QueueNode* retel = queue_take_front(&rest);
+        while (retel != NULL){
+            queue_append_node(q, retel);
+            retel = queue_take_front(&rest);
+        }
     }
-    
+    QueueNode* retel = queue_take_front(&sorted);
+        while (retel != NULL){
+            queue_append_node(q, retel);
+            retel = queue_take_front(&sorted);
+        }
 }
 
 QueueNode *middl_el_finder(QueueNode *l, QueueNode *r){
