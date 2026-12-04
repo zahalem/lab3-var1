@@ -34,45 +34,51 @@ void queue_selection_sort(Queue *q){
         }
 }
 
-QueueNode *middl_el_finder(QueueNode *l, QueueNode *r){
-    QueueNode *currleft = l;
-    QueueNode *currright = r;
-    while (currleft != currright && currleft != currright->prev){
-        currleft = currleft->link;
-        currright = currright->prev;
-    }
-    return currleft;
-}
 
-QueueNode* hoare_partition(QueueNode *left, QueueNode *right ){
-    QueueNode *mid = middl_el_finder(left, right);
-    double pivot = mid->num;
-    while (1){
-        while (left->num < pivot){
-            left = left->link;
-        }
-        while (right->num > pivot){
-            right = right->prev;
-        }
-        if (left == right || right->link == left){
-            return right;
+
+void queue_partition(Queue* q, Queue* less, Queue *equal, Queue *greather){
+    int qcount = queue_count(q);
+    if (qcount == 0){
+        return;
+    } 
+    double pivot = queue_at(q, (qcount - 1) / 2)->num;
+    QueueNode *cur = queue_take_front(q);
+    while (cur != NULL){
+        if(cur->num < pivot){
+            queue_append_node(less, cur);
+        } else if (cur->num == pivot){
+            queue_append_node(equal, cur);
         } else {
-            double tmp = 0;
-            tmp = left->num;
-            left->num = right->num;
-            right->num = tmp;
-            left = left->link;
-            right = right->prev;
+            queue_append_node(greather, cur);
         }
+        cur = queue_take_front(q);
     }
 }
 
 
-void fast_sort(QueueNode *l, QueueNode *r){
-    if (l == NULL || r == NULL || l == r){
+void fast_sort(Queue *q){
+    if (queue_count(q) < 2){
         return;
     }
-    QueueNode *split = hoare_partition(l , r);
-    fast_sort(l, split);
-    fast_sort(split->link, r);
+    Queue less = {0};
+    Queue equal = {0};
+    Queue greather = {0};
+    queue_partition(q, &less, &equal, &greather);
+    fast_sort(&less);
+    fast_sort(&greather);
+    QueueNode *cur = queue_take_front(&less);
+    while (cur != NULL){
+        queue_append_node(q, cur);
+        cur = queue_take_front(&less);
+    }
+    cur = queue_take_front(&equal);
+    while (cur != NULL){
+        queue_append_node(q, cur);
+        cur = queue_take_front(&equal);
+    }
+    cur = queue_take_front(&greather);
+    while (cur != NULL){
+        queue_append_node(q, cur);
+        cur = queue_take_front(&greather);
+    }
 }

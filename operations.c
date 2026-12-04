@@ -9,7 +9,6 @@ int queue_push(Queue *q, double n){
     }
     qn->num = n;
     qn->link = NULL;
-    qn->prev = q->tail;
     if (q->tail == NULL){
         q->head = qn;
         
@@ -22,17 +21,11 @@ int queue_push(Queue *q, double n){
 
 
 void queue_clear(Queue *q){
-    QueueNode *cur = q->head;
-    while (1){
-        if (cur == NULL){
-            break;
-        }
-        QueueNode *next = cur->link;
+    QueueNode *cur = queue_take_front(q);
+    while (cur != NULL){
         free(cur);
-        cur = next;
+        cur = queue_take_front(q);
     }
-    q->head = NULL;
-    q->tail = NULL;
 }
 
 
@@ -105,4 +98,32 @@ QueueNode *queue_at(Queue *q, int index){
         cur = queue_take_front(&tmp);
     }
     return mem;
+}
+
+
+int queue_count(Queue *q){
+    Queue tmp = {0};
+    int count = 0;
+    QueueNode* cur = queue_take_front(q);
+    while (cur != NULL){
+        queue_append_node(&tmp, cur);
+        cur = queue_take_front(q);
+        count += 1;
+    }
+    cur = queue_take_front(&tmp);
+    while (cur != NULL){
+        queue_append_node(q, cur);
+        cur = queue_take_front(&tmp);
+    }
+    return count;
+}
+
+
+int queue_edit(Queue *q, int index, double newnum){
+    QueueNode *elforswap = queue_at(q, index);
+    if (elforswap == NULL){
+        return 0;
+    }
+    elforswap->num =  newnum;
+    return 1;
 }

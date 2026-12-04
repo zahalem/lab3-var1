@@ -1,3 +1,5 @@
+.PHONY: all
+all: main.exe
 main.exe:main.o operations.o sort.o
 	gcc main.o operations.o sort.o -o main.exe
 main.o:main.c operations.h sort.h
