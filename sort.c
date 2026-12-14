@@ -2,46 +2,25 @@
 #include <stdlib.h>
 #include "operations.h"
 #include "sort.h"
-void queue_selection_sort(Queue *q){
-    Queue sorted = {0};
-    while (1){
-        QueueNode* el = queue_take_front(q);
-        if (el == NULL){
-            break;
+    void queue_selection_sort(Queue *q){
+        Queue sorted = {0};
+        QueueNode *curmin = take_min_el(q);
+        while(curmin != NULL){
+            queue_append_node(&sorted, curmin);
+            curmin = take_min_el(q);
         }
-        Queue rest = {0};
-        QueueNode* el2 = queue_take_front(q);
-        while (el2 != NULL){
-            if (el2->num < el->num){
-                queue_append_node(&rest, el);
-                el = el2;
-            } else {
-                queue_append_node(&rest, el2);
-            }
-            el2 = queue_take_front(q);
-        }
-        queue_append_node(&sorted, el);
-        QueueNode* retel = queue_take_front(&rest);
-        while (retel != NULL){
-            queue_append_node(q, retel);
-            retel = queue_take_front(&rest);
-        }
+        Queue_copy(&sorted, q);   
     }
-    QueueNode* retel = queue_take_front(&sorted);
-        while (retel != NULL){
-            queue_append_node(q, retel);
-            retel = queue_take_front(&sorted);
-        }
-}
 
 
 
-void queue_partition(Queue* q, Queue* less, Queue *equal, Queue *greather){
-    int qcount = queue_count(q);
-    if (qcount == 0){
-        return;
-    } 
-    double pivot = queue_at(q, (qcount - 1) / 2)->num;
+int queue_partition(Queue* q, Queue* less, Queue *equal, Queue *greather){
+    QueueNode *piv = queue_take_front(q);
+    if (piv == NULL){
+        return 0;
+    }
+    double pivot = piv->num;
+    queue_append_node(equal, piv);
     QueueNode *cur = queue_take_front(q);
     while (cur != NULL){
         if(cur->num < pivot){
@@ -53,17 +32,18 @@ void queue_partition(Queue* q, Queue* less, Queue *equal, Queue *greather){
         }
         cur = queue_take_front(q);
     }
+    return 1;
 }
 
 
 void fast_sort(Queue *q){
-    if (queue_count(q) < 2){
-        return;
-    }
+    
     Queue less = {0};
     Queue equal = {0};
     Queue greather = {0};
-    queue_partition(q, &less, &equal, &greather);
+    if (queue_partition(q, &less, &equal, &greather) == 0){
+        return;
+    }
     fast_sort(&less);
     fast_sort(&greather);
     QueueNode *cur = queue_take_front(&less);

@@ -4,12 +4,11 @@
 #include <string.h>
 #include "operations.h"
 #include "sort.h"
-#define MAX_LEN 1024
 
-int queue_print(Queue *q, FILE *out);
+int queue_print(char *str, FILE *out);
 int file_creator(char *path, FILE *timings);
 
-int main(int argc, char ** argv){
+int main(int argc, char *argv[]){
     FILE *f;
     if (argc == 2 && strcmp(argv[1], "show") == 0){
         f = fopen("timings.csv", "w");
@@ -79,8 +78,8 @@ int main(int argc, char ** argv){
     
     while (1){
         printf("Введите числа через пробел: ");
-        char str[MAX_LEN];
-        if (fgets(str, MAX_LEN, stdin) == NULL){
+        char str[1024];
+        if (fgets(str, 1024, stdin) == NULL){
             printf("\nВвод закрыт (конец файла). Программа завершает работу.\n");
             exit(0);
         }
@@ -127,8 +126,10 @@ int main(int argc, char ** argv){
         fast_sort(&q2);
         endt = clock();
         double res2 = (double)(endt - startt) / CLOCKS_PER_SEC;
-        printf("Отсортированный: \n");
-        queue_print(&q2, stdout);
+        printf("Отсортированный: ");
+        char *qinstr = Queue_to_str(&q2);
+        
+        queue_print(qinstr, stdout);
         printf("\n");
         f = fopen("result.txt", "a") ;
         if (f == NULL){
@@ -137,7 +138,8 @@ int main(int argc, char ** argv){
             queue_clear(&q2);
             return 1;
         }
-        queue_print(&q, f);
+        qinstr = Queue_to_str(&q);
+        queue_print(qinstr, f);
         if (fclose(f) != 0){
             printf("Ошибка при закрытии файла.");
             queue_clear(&q);
@@ -153,7 +155,7 @@ int main(int argc, char ** argv){
         queue_clear(&q);
         queue_clear(&q2);
         printf("Введите 1 для завершения. Любой другой символ для продолжения: ");
-        if (fgets(str, MAX_LEN, stdin) == NULL){
+        if (fgets(str, 1024, stdin) == NULL){
             printf("Ошибка при считывании. Программа завершена.");
             return 1;
         }
@@ -166,21 +168,10 @@ int main(int argc, char ** argv){
 }
 
 
-int queue_print(Queue *q, FILE *out){
-    Queue tmp = {0};
+int queue_print(char *str, FILE *out){
     int f = 1;
-    QueueNode *cur = queue_take_front(q);
-    while (cur != NULL){
-        if (fprintf(out,"%.08g ", cur->num) < 0){
-            f = 0;
-        };
-        queue_append_node(&tmp, cur);
-        cur = queue_take_front(q);
-    }
-    cur = queue_take_front(&tmp);
-    while (cur != NULL){
-        queue_append_node(q, cur);
-        cur = queue_take_front(&tmp);
+    if (fprintf(out,"%s", str) < 0){
+        f = 0;
     }
     if (f == 0){
         return 0;

@@ -14,5 +14,7 @@ QueueNode *queue_take_front(Queue *q);
 void queue_append_node(Queue *q, QueueNode *el);
 int parse_row(char *s, Queue *q);
 QueueNode *queue_at(Queue *q, int index);
-int queue_count(Queue *q);
 int queue_edit(Queue *q, int index, double newnum);
+QueueNode *take_min_el(Queue *q);
+void Queue_copy(Queue *what, Queue *where);
+char *Queue_to_str(Queue *q);
