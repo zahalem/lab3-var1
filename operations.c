@@ -40,28 +40,37 @@ int queue_take_front(Queue *q, double *num){
 
 
 QueueNode *queue_at(Queue *q, int index){
-    if (index < 0 || q->head == NULL){
+    if (index < 0){
         return NULL;
     }
 
-    QueueNode *last = q->tail;
-    QueueNode *found = NULL;
+    Queue tmp = {0};
+    QueueNode *mem = NULL;
+    double num;
     int i = 0;
-    while (q->head != NULL){
-        int finished = q->head == last;
-        if (!queue_push(q, q->head->num)){
+
+    while (queue_take_front(q, &num)){
+        if (!queue_push(&tmp, num)){
+            while (queue_take_front(&tmp, NULL)){
+            }
             return NULL;
         }
-        queue_take_front(q, NULL);
-        if (i == index){
-            found = q->tail;
-        }
-        if (finished){
-            break;
-        }
-        i++;
     }
-    return found;
+
+    while (queue_take_front(&tmp, &num)){
+        if (!queue_push(q, num)){
+            while (queue_take_front(&tmp, NULL)){
+            }
+            return NULL;
+        }
+
+        if (i == index){
+            mem = q->tail;
+        }
+        i += 1;
+    }
+
+    return mem;
 }
 
 
