@@ -3,7 +3,7 @@
 #include "operations.h"
 
 int queue_push(Queue *q, double n){
-    QueueNode *qn = malloc(sizeof(QueueNode));
+    QueueNode *qn = (QueueNode *)malloc(sizeof(QueueNode));
     if (qn == NULL){
         return 0;
     }
@@ -20,165 +20,102 @@ int queue_push(Queue *q, double n){
 }
 
 
-void queue_clear(Queue *q){
-    QueueNode *cur = queue_take_front(q);
-    while (cur != NULL){
-        free(cur);
-        cur = queue_take_front(q);
-    }
-}
-
-
-
-QueueNode *queue_take_front(Queue *q){
+int queue_take_front(Queue *q, double *num){
     if (q->head == NULL){
-        return NULL;
+        return 0;
     }
+
     QueueNode *first = q->head;
-    q->head = q->head->link;
+    q->head = first->link;
     if (q->head == NULL){
         q->tail = NULL;
     }
-    first->link = NULL;
-    return first;
-}
 
-
-void queue_append_node(Queue *q, QueueNode *el){
-    if (el == NULL){
-        return;
+    if (num != NULL){
+        *num = first->num;
     }
-    if (q->head == NULL){
-        q->head = el;
-    } else {
-        q->tail->link = el;
-    }
-    q->tail = el;
-}
-
-
-int parse_row(char *s, Queue *q){
-    char *end;
-    char *start = s;
-    while (1){
-        double f = strtod(start, &end); 
-        if (end == start){
-            break;
-        } 
-        if (!queue_push(q, f)){
-            queue_clear(q);
-            return 0;
-        }
-        start = end;
-    }
-    if (q->head == NULL){
-        return 0;
-    }
+    free(first);
     return 1;
 }
-
 
 
 QueueNode *queue_at(Queue *q, int index){
-    QueueNode *memlink = q->tail;
-    QueueNode* mem = NULL;
-    int i = 0;
-    QueueNode* cur = queue_take_front(q);
-    while (cur != NULL){
-        if (i == index){
-            mem = cur;
-        }
-        queue_append_node(q, cur);
-        if (cur == memlink){
-            break;
-        }
-        cur = queue_take_front(q);
-        i += 1;
-    }
-    return mem;
-}
-
-
-int queue_edit(Queue *q, int index, double newnum){
-    QueueNode *elforswap = queue_at(q, index);
-    if (elforswap == NULL){
-        return 0;
-    }
-    elforswap->num =  newnum;
-    return 1;
-}
-
-
-QueueNode *take_min_el(Queue *q){
-    QueueNode *min = queue_take_front(q);
-    if (min == NULL){
+    if (index < 0 || q->head == NULL){
         return NULL;
     }
 
-    QueueNode* linkmem = q->tail;
-    QueueNode *cur = queue_take_front(q);
-    while(cur != NULL){
-        if (cur->num < min->num){
-            queue_append_node(q, min);
-            min = cur;
-        } else {
-            queue_append_node(q, cur);
+    QueueNode *last = q->tail;
+    QueueNode *found = NULL;
+    int i = 0;
+    while (q->head != NULL){
+        int finished = q->head == last;
+        if (!queue_push(q, q->head->num)){
+            return NULL;
         }
-        if (cur == linkmem){
+        queue_take_front(q, NULL);
+        if (i == index){
+            found = q->tail;
+        }
+        if (finished){
             break;
         }
-        cur = queue_take_front(q);
+        i++;
     }
-    return min;
-}
-
-
-
-void Queue_copy(Queue *what, Queue *where){
-    where->head = what->head;
-    where->tail = what->tail;
-    what->head = NULL;
-    what->tail = NULL;
+    return found;
 }
 
 
 char *Queue_to_str(Queue *q){
-    char *str = malloc(sizeof(char));
-    int ok = 1;
+    char *str = (char *)malloc(sizeof(char));
     if (str == NULL){
         return NULL;
     }
+
+    int ok = 1;
     str[0] = '\0';
     int len = 0;
     char *tmp;
-    QueueNode *mem = q->tail;
-    QueueNode *cur = queue_take_front(q);
-    while (cur != NULL){
+    Queue q2 = {0};
+    double num;
+
+    while (queue_take_front(q, &num)){
+        if (!queue_push(&q2, num)){
+            while (queue_take_front(&q2, NULL)){
+            }
+            free(str);
+            return NULL;
+        }
+
         if (ok){
-            int strlen = snprintf(NULL, 0, "%.8g ", cur->num);
+            int strlen = snprintf(NULL, 0, "%.8g ", num);
             if (strlen < 0){
                 ok = 0;
             } else {
-                tmp = realloc(str, len + strlen + 1);
+                tmp = (char *)realloc(str, len + strlen + 1);
                 if (tmp == NULL){
                     ok = 0;
                 } else {
                     str = tmp;
-                    int mist = snprintf(str + len, strlen + 1, "%.8g ", cur->num);
+                    int mist = snprintf(str + len, strlen + 1, "%.8g ", num);
                     if (mist < 0){
                         ok = 0;
                     } else {
                         len = len + strlen;
-                        }
                     }
                 }
             }
-        queue_append_node(q, cur);
-        if (cur == mem){
-            break;
         }
-        cur = queue_take_front(q);
     }
+
+    while (queue_take_front(&q2, &num)){
+        if (!queue_push(q, num)){
+            while (queue_take_front(&q2, NULL)){
+            }
+            free(str);
+            return NULL;
+        }
+    }
+
     if (ok == 0){
         free(str);
         return NULL;

@@ -2,63 +2,95 @@
 #include <stdlib.h>
 #include "operations.h"
 #include "sort.h"
-    void queue_selection_sort(Queue *q){
-        Queue sorted = {0};
-        QueueNode *curmin = take_min_el(q);
-        while(curmin != NULL){
-            queue_append_node(&sorted, curmin);
-            curmin = take_min_el(q);
+int queue_selection_sort(Queue *q){
+    Queue tmp = {0};
+    Queue sorted = {0};
+    double min;
+    double num;
+    int ok = 1;
+
+    while (ok && queue_take_front(q, &min)){
+        while (ok && queue_take_front(q, &num)){
+            if (num < min){
+                ok = queue_push(&tmp, min);
+                min = num;
+            } else {
+                ok = queue_push(&tmp, num);
+            }
         }
-        Queue_copy(&sorted, q);   
-    }
 
-
-
-int queue_partition(Queue* q, Queue* less, Queue *equal, Queue *greather){
-    QueueNode *piv = queue_take_front(q);
-    if (piv == NULL){
-        return 0;
-    }
-    double pivot = piv->num;
-    queue_append_node(equal, piv);
-    QueueNode *cur = queue_take_front(q);
-    while (cur != NULL){
-        if(cur->num < pivot){
-            queue_append_node(less, cur);
-        } else if (cur->num == pivot){
-            queue_append_node(equal, cur);
-        } else {
-            queue_append_node(greather, cur);
+        if (ok){
+            ok = queue_push(&sorted, min);
         }
-        cur = queue_take_front(q);
+
+        while (ok && queue_take_front(&tmp, &num)){
+            ok = queue_push(q, num);
+        }
     }
-    return 1;
+
+    while (ok && queue_take_front(&sorted, &num)){
+        ok = queue_push(q, num);
+    }
+
+    while (queue_take_front(&tmp, NULL)){
+    }
+    while (queue_take_front(&sorted, NULL)){
+    }
+
+    return ok;
 }
 
 
-void fast_sort(Queue *q){
-    
+int queue_partition(Queue *q, Queue *less, Queue *equal, Queue *greather){
+    double pivot;
+    if (!queue_take_front(q, &pivot)){
+        return 1;
+    }
+
+    int ok = queue_push(equal, pivot);
+    double num;
+    while (ok && queue_take_front(q, &num)){
+        if (num < pivot){
+            ok = queue_push(less, num);
+        } else if (num > pivot){
+            ok = queue_push(greather, num);
+        } else {
+            ok = queue_push(equal, num);
+        }
+    }
+    return ok;
+}
+
+
+int fast_sort(Queue *q){
+    if (q->head == q->tail){
+        return 1;
+    }
+
     Queue less = {0};
     Queue equal = {0};
     Queue greather = {0};
-    if (queue_partition(q, &less, &equal, &greather) == 0){
-        return;
+    int ok = queue_partition(q, &less, &equal, &greather);
+    if (ok){
+        ok = fast_sort(&less) && fast_sort(&greather);
     }
-    fast_sort(&less);
-    fast_sort(&greather);
-    QueueNode *cur = queue_take_front(&less);
-    while (cur != NULL){
-        queue_append_node(q, cur);
-        cur = queue_take_front(&less);
+
+    double num;
+    while (ok && queue_take_front(&less, &num)){
+        ok = queue_push(q, num);
     }
-    cur = queue_take_front(&equal);
-    while (cur != NULL){
-        queue_append_node(q, cur);
-        cur = queue_take_front(&equal);
+    while (ok && queue_take_front(&equal, &num)){
+        ok = queue_push(q, num);
     }
-    cur = queue_take_front(&greather);
-    while (cur != NULL){
-        queue_append_node(q, cur);
-        cur = queue_take_front(&greather);
+    while (ok && queue_take_front(&greather, &num)){
+        ok = queue_push(q, num);
     }
+
+    while (queue_take_front(&less, NULL)){
+    }
+    while (queue_take_front(&equal, NULL)){
+    }
+    while (queue_take_front(&greather, NULL)){
+    }
+    return ok;
 }
