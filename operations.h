@@ -8,7 +8,7 @@ typedef struct Queue{
     QueueNode *tail;
 } Queue;
 
-int queue_push(Queue *q, double n);
+int queue_push(Queue *, double n);
 int queue_take_front(Queue *q, double *num);
-QueueNode *queue_at(Queue *q, int index);//dont use< but leave
-char *Queue_to_str(Queue *q);//mb
+QueueNode *queue_at(Queue *q, int);
+char *Queue_to_str(Queue *);
